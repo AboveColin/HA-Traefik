@@ -1,0 +1,158 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Verbinden met Traefik",
+        "description": "Vul het basisadres van de Traefik-API in. Dat is de host en de poort van het dashboard. De integratie voegt de API-paden zelf toe.",
+        "data": {
+          "url": "Adres",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "metrics_url": "Adres van de Prometheus-metrics",
+          "verify_ssl": "SSL-certificaat controleren"
+        },
+        "data_description": {
+          "url": "Bijvoorbeeld http://192.0.2.10:8080",
+          "username": "Alleen nodig als de API achter basic authentication staat.",
+          "password": "Alleen nodig als de API achter basic authentication staat.",
+          "metrics_url": "Optioneel. Traefik biedt /metrics meestal aan op een eigen entry point. Zonder dit adres blijven de sensoren voor verbindingen, herladen en het verlopen van certificaten onbeschikbaar."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw inloggen bij Traefik",
+        "description": "Traefik op {url} weigert de huidige inloggegevens.",
+        "data": {
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbinden is mislukt",
+      "invalid_auth": "Toegang geweigerd. Misschien staat de API achter basic authentication, of achter een lijst met toegestane IP-adressen waar Home Assistant niet op staat.",
+      "invalid_response": "Traefik antwoordt, maar niet met een antwoord van de API. Controleer of de API aanstaat en of het adres naar het entry point van de API wijst.",
+      "unknown": "Onverwachte fout"
+    },
+    "abort": {
+      "already_configured": "Deze Traefik is al ingesteld",
+      "reauth_successful": "Opnieuw inloggen is gelukt"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Gevolgde routes",
+        "description": "Standaard krijgt elke router van Traefik een eigen apparaat, met de naam van de host waarop hij antwoordt. Zet dat uit om zelf een kortere lijst te kiezen.",
+        "data": {
+          "track_all_routers": "Volg elke router",
+          "routers": "Routers"
+        },
+        "data_description": {
+          "track_all_routers": "Nieuwe routers verschijnen vanzelf, en verwijderde routers worden onbeschikbaar.",
+          "routers": "Wordt alleen gebruikt als de schakelaar hierboven uitstaat."
+        }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Traefik is niet bereikbaar om de routers op te halen"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "http_routers": {
+        "name": "HTTP-routers"
+      },
+      "http_router_errors": {
+        "name": "Fouten in HTTP-routers"
+      },
+      "http_services": {
+        "name": "HTTP-services"
+      },
+      "http_service_errors": {
+        "name": "Fouten in HTTP-services"
+      },
+      "http_middlewares": {
+        "name": "HTTP-middlewares"
+      },
+      "tcp_routers": {
+        "name": "TCP-routers"
+      },
+      "udp_routers": {
+        "name": "UDP-routers"
+      },
+      "certificates": {
+        "name": "Certificaten"
+      },
+      "entrypoints": {
+        "name": "Entry points"
+      },
+      "version": {
+        "name": "Versie"
+      },
+      "started": {
+        "name": "Gestart"
+      },
+      "open_connections": {
+        "name": "Open verbindingen"
+      },
+      "config_reloads": {
+        "name": "Configuratie herladen"
+      },
+      "last_reload": {
+        "name": "Configuratie laatst herladen"
+      },
+      "certificate_expiry": {
+        "name": "Certificaat verloopt"
+      },
+      "router_status": {
+        "name": "Status"
+      },
+      "hostnames": {
+        "name": "Hostnamen"
+      },
+      "requests": {
+        "name": "Verzoeken"
+      },
+      "request_errors": {
+        "name": "Mislukte verzoeken"
+      },
+      "error_rate": {
+        "name": "Foutpercentage"
+      },
+      "average_response_time": {
+        "name": "Gemiddelde responstijd"
+      }
+    },
+    "binary_sensor": {
+      "configuration_problem": {
+        "name": "Configuratieprobleem"
+      },
+      "backend_unhealthy": {
+        "name": "Backend ongezond"
+      },
+      "router_problem": {
+        "name": "Probleem"
+      }
+    },
+    "event": {
+      "route": {
+        "name": "Route",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "route_added": "Route toegevoegd",
+              "route_removed": "Route verwijderd",
+              "route_error": "Fout in route",
+              "route_recovered": "Route hersteld"
+            }
+          }
+        }
+      }
+    }
+  },
+  "system_health": {
+    "info": {
+      "configured_instances": "Ingestelde instanties"
+    }
+  }
+}
