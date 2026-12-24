@@ -10,7 +10,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
-from custom_components.traefik.const import CONF_ROUTERS, CONF_TRACK_ALL, DOMAIN
+from custom_components.traefik.const import CONF_ROUTERS, CONF_TRACK_ALL
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -32,17 +32,17 @@ async def test_devices(
     hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
     """The instance device exists, and the router hangs off it."""
-    registry = dr.async_get(hass)
-    instance = registry.async_get_device(
-        identifiers={(DOMAIN, setup_integration.entry_id)}
-    )
-    assert instance is not None
+    devices = {
+        identifier: device
+        for device in dr.async_entries_for_config_entry(
+            dr.async_get(hass), setup_integration.entry_id
+        )
+        for _, identifier in device.identifiers
+    }
+    instance = devices[setup_integration.entry_id]
     assert instance.sw_version == "3.7.6"
 
-    router = registry.async_get_device(
-        identifiers={(DOMAIN, f"{setup_integration.entry_id}_{ROUTER}")}
-    )
-    assert router is not None
+    router = devices[f"{setup_integration.entry_id}_{ROUTER}"]
     assert router.via_device_id == instance.id
 
 
