@@ -13,7 +13,7 @@ from .const import CONF_METRICS_URL, CONF_VERIFY_SSL
 from .coordinator import TraefikConfigEntry, TraefikCoordinator
 from .entity import instance_device_fields
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.SENSOR]
 
 
 def build_client(hass: HomeAssistant, entry: TraefikConfigEntry) -> TraefikClient:
