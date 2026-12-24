@@ -105,6 +105,8 @@ class TraefikCoordinator(DataUpdateCoordinator[TraefikData]):
             update_interval=DEFAULT_SCAN_INTERVAL,
         )
         self.client = client
+        # Set when the entry is set up, before the router devices refer to it.
+        self.instance_device_id = ""
         self._entrypoints: tuple[EntryPoint, ...] = ()
 
     @property

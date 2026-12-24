@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterable
+from inspect import signature
+from typing import Any
 
 from traefik import Router
 from yarl import URL
 
 from homeassistant.core import callback
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo, DeviceRegistry
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -18,18 +20,29 @@ from .const import DOMAIN, MANUFACTURER
 from .coordinator import TraefikCoordinator
 
 
-def instance_device_info(coordinator: TraefikCoordinator) -> DeviceInfo:
-    """Return the device describing the instance as a whole."""
+def instance_device_fields(coordinator: TraefikCoordinator) -> dict[str, Any]:
+    """Return the fields of the device describing the instance as a whole."""
     url = coordinator.config_entry.data.get("url", "")
-    return DeviceInfo(
-        identifiers={(DOMAIN, coordinator.config_entry.entry_id)},
-        entry_type=DeviceEntryType.SERVICE,
-        manufacturer=MANUFACTURER,
-        model="Traefik Proxy",
-        name=URL(url).host or DOMAIN,
-        configuration_url=url or None,
-        sw_version=coordinator.data.server.version if coordinator.data else None,
-    )
+    return {
+        "identifiers": {(DOMAIN, coordinator.config_entry.entry_id)},
+        "entry_type": DeviceEntryType.SERVICE,
+        "manufacturer": MANUFACTURER,
+        "model": "Traefik Proxy",
+        "name": URL(url).host or DOMAIN,
+        "configuration_url": url or None,
+        "sw_version": coordinator.data.server.version if coordinator.data else None,
+    }
+
+
+def via_device_fields(domain: str, identifier: str, device_id: str) -> dict[str, Any]:
+    """Return the device info field that links a device to its parent.
+
+    Home Assistant 2027.8 removes ``via_device``. Older versions, which this
+    integration still supports, do not accept ``via_device_id``.
+    """
+    if "via_device_id" in signature(DeviceRegistry.async_get_or_create).parameters:
+        return {"via_device_id": device_id}
+    return {"via_device": (domain, identifier)}
 
 
 class TraefikEntity(CoordinatorEntity[TraefikCoordinator]):
@@ -41,7 +54,7 @@ class TraefikEntity(CoordinatorEntity[TraefikCoordinator]):
         """Set up the entity."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.config_entry.entry_id}_{key}"
-        self._attr_device_info = instance_device_info(coordinator)
+        self._attr_device_info = DeviceInfo(**instance_device_fields(coordinator))
 
 
 def router_display_name(router: Router | None, name: str) -> str:
@@ -81,7 +94,9 @@ def router_device_info(coordinator: TraefikCoordinator, name: str) -> DeviceInfo
         model="Route",
         name=router_display_name(router, name),
         configuration_url=configuration_url,
-        via_device=(DOMAIN, coordinator.config_entry.entry_id),
+        **via_device_fields(
+            DOMAIN, coordinator.config_entry.entry_id, coordinator.instance_device_id
+        ),
     )
 
 
