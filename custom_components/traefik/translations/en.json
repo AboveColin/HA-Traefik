@@ -133,6 +133,21 @@
       "router_problem": {
         "name": "Problem"
       }
+    },
+    "event": {
+      "route": {
+        "name": "Route",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "route_added": "Route added",
+              "route_removed": "Route removed",
+              "route_error": "Route error",
+              "route_recovered": "Route recovered"
+            }
+          }
+        }
+      }
     }
   },
   "system_health": {

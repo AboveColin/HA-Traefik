@@ -99,6 +99,7 @@ One device for the instance:
 | Started | When the process started (diagnostic) |
 | Configuration problem | `Problem`, on when any section reports errors |
 | Backend unhealthy | `Problem`, on when an actively probed backend server is down |
+| Route | An event for each route that is added, removed, gets an error or recovers, with the route, its hostnames and its status as attributes |
 
 One device per tracked route. A simple host and path rule includes the path in
 the device name, for example `example.com/photos`. Existing installations can
@@ -177,6 +178,31 @@ automation:
         data:
           message: "git.example.com is at {{ states('sensor.git_example_com_error_rate') }}% errors"
 ```
+
+Or hear about a route that disappears or that Traefik refuses to load:
+
+```yaml
+automation:
+  - alias: "Route gone or broken"
+    triggers:
+      - trigger: state
+        entity_id: event.traefik_route
+        not_from: "unavailable"
+        not_to: "unavailable"
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.to_state.attributes.event_type in ['route_removed', 'route_error'] }}
+    actions:
+      - action: notify.mobile_app_phone
+        data:
+          message: >-
+            {{ trigger.to_state.attributes.route }}:
+            {{ trigger.to_state.attributes.event_type }}
+```
+
+A route counts as removed after two polls without it, because Traefik lists only
+some of its routes for a moment after a restart.
 
 Error rate and average response time are lifetime figures, not a moving
 window: they are computed from Traefik's own totals, which is all Prometheus
