@@ -1,6 +1,6 @@
 # pytest-homeassistant-custom-component pins pytest, pytest-asyncio and pytest-cov.
 pytest-homeassistant-custom-component
-traefik==1.1.0
+traefik==1.1.1
 
 # habluetooth 10 removed recover_adapter, which pytest-homeassistant-custom-component
 # 0.13.375 patches in a fixture that every test uses.

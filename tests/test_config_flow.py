@@ -102,6 +102,18 @@ async def test_user_flow_errors(
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
+async def test_a_username_with_a_colon_is_refused_in_the_form(hass: HomeAssistant) -> None:
+    """The library refuses it before it talks to Traefik."""
+    form = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        form["flow_id"],
+        {CONF_URL: URL, CONF_USERNAME: "a:b", CONF_PASSWORD: "p", CONF_VERIFY_SSL: True},
+    )
+    assert result["errors"] == {"base": "invalid_auth"}
+
+
 async def test_already_configured(
     hass: HomeAssistant, mock_client: AsyncMock, config_entry: MockConfigEntry
 ) -> None:

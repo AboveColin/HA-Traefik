@@ -94,6 +94,8 @@ class TraefikConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def _async_validate(self, data: dict[str, Any]) -> str | None:
         """Return an error key for the given settings, or ``None`` if they work."""
+        if ":" in (data.get(CONF_USERNAME) or ""):
+            return "invalid_auth"  # basic authentication has no room for it
         verify_ssl = data.get(CONF_VERIFY_SSL, True)
         client = TraefikClient(
             data[CONF_URL],
