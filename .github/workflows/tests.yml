@@ -32,5 +32,10 @@ jobs:
           ln -sfn "$PWD/custom_components/traefik" \
             "$site/testing_config/custom_components/traefik"
 
+      - name: Take Traefik from its official image
+        run: |
+          docker cp "$(docker create traefik:v3)":/usr/local/bin/traefik ./traefik-binary
+          echo "TRAEFIK_BINARY=$PWD/traefik-binary" >> "$GITHUB_ENV"
+
       - name: Run tests
         run: pytest -q --cov=custom_components.traefik --cov-report=term-missing
